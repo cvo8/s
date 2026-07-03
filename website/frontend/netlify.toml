@@ -1,0 +1,79 @@
+[build]
+  # مسار الملفات التي سيتم نشرها
+  publish = "website/frontend"
+  
+  # أوامر البناء (إذا كنت تستخدم build tool)
+  # command = "npm run build"
+
+[context.production.environment]
+  # متغيرات البيئة للـ Production
+  VITE_API_URL = "https://your-backend-domain.com"
+  VITE_APP_NAME = "FiveM Remote Manager"
+
+[context.deploy-preview.environment]
+  # متغيرات البيئة للـ Deploy Preview
+  VITE_API_URL = "https://staging-backend.com"
+
+[context.branch-deploy.environment]
+  # متغيرات البيئة لـ Branch Deploys
+  VITE_API_URL = "http://localhost:3000"
+
+# إعادة توجيه جميع الطلبات غير الموجودة إلى index.html
+# (مهم للـ Single Page Applications)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+# رؤوس الأمان
+[[headers]]
+  for = "/*"
+  
+  [headers.values]
+    # منع الـ framing من مواقع أخرى
+    X-Frame-Options = "SAMEORIGIN"
+    
+    # منع MIME-type sniffing
+    X-Content-Type-Options = "nosniff"
+    
+    # فعّل XSS protection
+    X-XSS-Protection = "1; mode=block"
+    
+    # Referrer Policy
+    Referrer-Policy = "no-referrer-when-downgrade"
+    
+    # Content Security Policy
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' cdn.socket.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:"
+
+# تحسينات الأداء
+[[headers]]
+  for = "/*.js"
+  
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.css"
+  
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    
+# معالجة الأخطاء
+[dev]
+  # النسخة المحلية من netlify dev
+  port = 3000
+  targetPort = 3000
+
+# معالجة الأخطاء 404
+[[redirects]]
+  from = "/api/*"
+  to = "https://your-backend-domain.com/api/:splat"
+  status = 200
+  force = false

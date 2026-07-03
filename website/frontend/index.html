@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiveM Remote Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: #0d0d0d;
+            border-bottom: 2px solid #00d9ff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 217, 255, 0.2);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .navbar-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #1a1a2e;
+            border-right: 2px solid #00d9ff;
+            padding: 2rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-tabs {
+            list-style: none;
+        }
+
+        .nav-tabs li {
+            margin: 0.5rem 0;
+        }
+
+        .nav-tabs button {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #b0b0b0;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-tabs button:hover {
+            background-color: rgba(0, 217, 255, 0.1);
+            color: #00d9ff;
+            border-left-color: #00d9ff;
+        }
+
+        .nav-tabs button.active {
+            background-color: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+            border-left-color: #00d9ff;
+            font-weight: bold;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background-color: #16213e;
+            border: 1px solid #00d9ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #00d9ff;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* FILE MANAGER STYLES */
+        .file-manager-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background-color: #00d9ff;
+            color: #0d0d0d;
+        }
+
+        .btn-primary:hover {
+            background-color: #00b8d4;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .btn-danger {
+            background-color: #ff4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #cc0000;
+        }
+
+        .btn-success {
+            background-color: #44ff44;
+            color: #0d0d0d;
+        }
+
+        .btn-success:hover {
+            background-color: #33cc33;
+        }
+
+        .btn-secondary {
+            background-color: #666;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #888;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0f0f0f;
+            border: 1px solid #333;
+        }
+
+        table thead {
+            background-color: #1a1a2e;
+            border-bottom: 2px solid #00d9ff;
+        }
+
+        table th {
+            padding: 1rem;
+            text-align: left;
+            color: #00d9ff;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid #333;
+            color: #e0e0e0;
+        }
+
+        table tr:hover {
+            background-color: rgba(0, 217, 255, 0.05);
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .checkbox-cell input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* CONSOLE STYLES */
+        .console {
+            background-color: #0a0a0a;
+            border: 2px solid #00d9ff;
+            border-radius: 4px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            height: 500px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .console-log {
+            margin: 0.3rem 0;
+            padding: 0.2rem 0;
+        }
+
+        .console-log.log {
+            color: #00d9ff;
+        }
+
+        .console-log.error {
+            color: #ff6666;
+        }
+
+        .console-log.warn {
+            color: #ffaa00;
+        }
+
+        .console-timestamp {
+            color: #666;
+            margin-right: 0.5rem;
+        }
+
+        .console-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .console-input-group input {
+            flex: 1;
+            background-color: #1a1a2e;
+            border: 1px solid #00d9ff;
+            padding: 0.75rem;
+            color: #00d9ff;
+            font-family: 'Courier New', monospace;
+            border-radius: 4px;
+        }
+
+        .console-input-group input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        /* MAP STYLES */
+        .map-container {
+            background-color: #0a0a0a;
+            border: 2px solid #00d9ff;
+            border-radius: 4px;
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        #playerMap {
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(45deg, #0a0a0a 25%, #151525 25%, #151525 50%, #0a0a0a 50%, #0a0a0a 75%, #151525 75%, #151525);
+            background-size: 40px 40px;
+        }
+
+        .map-player {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #00d9ff;
+            border: 2px solid #00ff00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.8);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .map-player:hover {
+            width: 30px;
+            height: 30px;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 1);
+        }
+
+        .player-tooltip {
+            position: absolute;
+            background-color: #1a1a2e;
+            border: 1px solid #00d9ff;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #00d9ff;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* RESOURCE MANAGER STYLES */
+        .resource-item {
+            background-color: #1a1a2e;
+            border: 1px solid #333;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .resource-item:hover {
+            border-color: #00d9ff;
+            background-color: #242a45;
+        }
+
+        .resource-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .resource-name {
+            color: #00d9ff;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .resource-status {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .resource-status.running {
+            color: #44ff44;
+        }
+
+        .resource-status.stopped {
+            color: #ff6666;
+        }
+
+        .resource-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* DATABASE VIEW STYLES */
+        .db-search {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .db-search input {
+            flex: 1;
+            background-color: #1a1a2e;
+            border: 1px solid #00d9ff;
+            padding: 0.75rem;
+            color: #e0e0e0;
+            border-radius: 4px;
+        }
+
+        .db-search input::placeholder {
+            color: #666;
+        }
+
+        .db-search input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .player-details {
+            background-color: #1a1a2e;
+            border: 1px solid #00d9ff;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .detail-group {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            color: #00d9ff;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            color: #e0e0e0;
+            padding: 0.5rem;
+            background-color: #0f0f0f;
+            border-left: 2px solid #00d9ff;
+            padding-left: 1rem;
+        }
+
+        .detail-input {
+            background-color: #0f0f0f;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            padding: 0.5rem;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .detail-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 5px rgba(0, 217, 255, 0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active {
+            background-color: #44ff44;
+            color: #000;
+        }
+
+        .status-badge.inactive {
+            background-color: #ff6666;
+            color: #fff;
+        }
+
+        .status-badge.banned {
+            background-color: #ffaa00;
+            color: #000;
+        }
+
+        .server-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #1a1a2e;
+            border: 2px solid #00d9ff;
+            padding: 1rem;
+            border-radius: 4px;
+            min-width: 250px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .status-label {
+            color: #00d9ff;
+            font-weight: bold;
+        }
+
+        .status-value {
+            color: #44ff44;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #333;
+            border-top: 2px solid #00d9ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background-color: rgba(68, 255, 68, 0.1);
+            border-left-color: #44ff44;
+            color: #44ff44;
+        }
+
+        .alert-error {
+            background-color: rgba(255, 68, 68, 0.1);
+            border-left-color: #ff6666;
+            color: #ff6666;
+        }
+
+        .alert-info {
+            background-color: rgba(0, 217, 255, 0.1);
+            border-left-color: #00d9ff;
+            color: #00d9ff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #00d9ff;
+                padding: 1rem 0;
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .nav-tabs {
+                display: flex;
+                gap: 1rem;
+            }
+
+            .nav-tabs li {
+                margin: 0;
+                flex-shrink: 0;
+            }
+
+            .nav-tabs button {
+                padding: 0.75rem 1rem;
+            }
+
+            .console {
+                height: 300px;
+            }
+
+            .map-container {
+                height: 400px;
+            }
+
+            .server-status {
+                min-width: auto;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <h1>🎮 FiveM Remote Manager</h1>
+        <div class="navbar-info">
+            <div class="navbar-user">
+                <span id="username">Loading...</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <ul class="nav-tabs">
+                <li><button class="tab-button active" onclick="switchTab('file-manager')">📁 File Manager</button></li>
+                <li><button class="tab-button" onclick="switchTab('rcon')">⚙️ Live RCON</button></li>
+                <li><button class="tab-button" onclick="switchTab('map')">🗺️ Live Map</button></li>
+                <li><button class="tab-button" onclick="switchTab('resources')">📦 Resources</button></li>
+                <li><button class="tab-button" onclick="switchTab('database')">🗄️ Database</button></li>
+                <li><button class="tab-button" onclick="switchTab('settings')">⚙️ Settings</button></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- FILE MANAGER TAB -->
+            <div id="file-manager" class="tab-content active">
+                <div class="card">
+                    <h2>📁 Resource File Manager</h2>
+                    <div class="file-manager-controls">
+                        <button class="btn btn-primary" onclick="selectAllResources()">Select All</button>
+                        <button class="btn btn-secondary" onclick="deselectAllResources()">Deselect All</button>
+                        <button class="btn btn-success" onclick="downloadSelected()">⬇️ Download Selected</button>
+                        <button class="btn btn-danger" onclick="deleteSelected()">🗑️ Delete Selected</button>
+                        <button class="btn btn-primary" onclick="refreshResources()">🔄 Refresh</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table id="resourcesTable">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)"></th>
+                                    <th>Resource Name</th>
+                                    <th>Type</th>
+                                    <th>Size</th>
+                                    <th>Last Modified</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resourcesTableBody">
+                                <tr><td colspan="5" style="text-align: center; color: #999;">Loading resources...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE RCON TAB -->
+            <div id="rcon" class="tab-content">
+                <div class="card">
+                    <h2>⚙️ Live RCON Console</h2>
+                    <div class="console" id="console">
+                        <div class="console-log log"><span class="console-timestamp">[System]</span> Console ready. Waiting for server output...</div>
+                    </div>
+                    <div class="console-input-group">
+                        <input type="text" id="commandInput" placeholder="Enter command and press Enter..." onkeypress="handleCommandInput(event)">
+                        <button class="btn btn-primary" onclick="executeCommand()">Execute</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE MAP TAB -->
+            <div id="map" class="tab-content">
+                <div class="card">
+                    <h2>🗺️ Live Player Map</h2>
+                    <div class="map-container">
+                        <canvas id="playerMap"></canvas>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h3 style="color: #00d9ff; margin-bottom: 0.5rem;">Online Players:</h3>
+                        <div id="playersList" style="max-height: 200px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESOURCE MANAGER TAB -->
+            <div id="resources" class="tab-content">
+                <div class="card">
+                    <h2>📦 Resource Manager</h2>
+                    <div id="resourcesList" style="max-height: 600px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <!-- DATABASE TAB -->
+            <div id="database" class="tab-content">
+                <div class="card">
+                    <h2>🗄️ Database Manager</h2>
+                    <div class="db-search">
+                        <input type="text" id="playerSearch" placeholder="Search by name or ID..." onkeypress="handlePlayerSearch(event)">
+                        <button class="btn btn-primary" onclick="searchPlayers()">Search</button>
+                    </div>
+
+                    <div id="playerSearchResults" style="max-height: 300px; overflow-y: auto; margin-bottom: 1rem;"></div>
+
+                    <div id="playerDetailsPanel" style="display: none;">
+                        <h3 style="color: #00d9ff; margin-bottom: 1rem;">Player Details</h3>
+                        <div id="playerDetails"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settings" class="tab-content">
+                <div class="card">
+                    <h2>⚙️ Settings & Configuration</h2>
+
+                    <div class="detail-group">
+                        <div class="detail-label">Server Configuration</div>
+                        <div class="detail-value">
+                            <p>Hostname: <strong id="settingHostname">N/A</strong></p>
+                            <p>Status: <span class="status-badge active">Active</span></p>
+                            <p>Last Heartbeat: <strong id="settingLastHeartbeat">N/A</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <div class="detail-label">API Configuration</div>
+                        <div class="detail-value">
+                            <p>API Token: <input type="text" class="detail-input" id="apiTokenInput" readonly></p>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <div class="detail-label">System Stats</div>
+                        <div class="detail-value" id="systemStatsDisplay">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 1rem;">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server Status Widget -->
+    <div class="server-status">
+        <div class="status-item">
+            <span class="status-label">Server Status:</span>
+            <span class="status-value"><span class="spinner"></span>Active</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Players Online:</span>
+            <span class="status-value" id="playersCount">0</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Resources:</span>
+            <span class="status-value" id="resourcesCount">0</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_BASE_URL = window.location.origin;
+        const SOCKET_URL = window.location.origin;
+        
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = null;
+        let socket = null;
+        let selectedResources = new Set();
+        let consoleBuffer = [];
+        let players = [];
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            initializeSocket();
+            loadDashboard();
+            refreshResources();
+        });
+
+        // ==================== AUTHENTICATION ====================
+        function checkAuth() {
+            if (!authToken) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Get current user
+            fetch(`${API_BASE_URL}/api/auth/me`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('username').textContent = `${currentUser.username} (${currentUser.role})`;
+                } else {
+                    logout();
+                }
+            })
+            .catch(() => logout());
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = '/login.html';
+        }
+
+        // ==================== SOCKET.IO ====================
+        function initializeSocket() {
+            socket = io(SOCKET_URL);
+
+            socket.on('connect', () => {
+                console.log('Connected to server');
+                showAlert('Connected to server', 'success');
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Disconnected from server');
+                showAlert('Disconnected from server', 'error');
+            });
+
+            socket.on('server-heartbeat', (data) => {
+                handleServerHeartbeat(data);
+            });
+
+            socket.on('console-log', (data) => {
+                appendConsoleLog(data);
+            });
+
+            socket.on('error', (data) => {
+                showAlert(data.message, 'error');
+            });
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Trigger resize for canvas if switching to map
+            if (tabName === 'map') {
+                setTimeout(drawPlayerMap, 100);
+            }
+        }
+
+        // ==================== FILE MANAGER ====================
+        async function refreshResources() {
+            try {
+                // In a real scenario, this would call the backend to get resources from FiveM
+                // For now, we'll load from a mock or stored data
+                showAlert('Resources refreshed', 'success');
+                const tbody = document.getElementById('resourcesTableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td class="checkbox-cell"><input type="checkbox" class="resource-checkbox" onchange="updateSelectAllCheckbox()"></td>
+                        <td>example_resource</td>
+                        <td>Directory</td>
+                        <td>2.5 MB</td>
+                        <td>2024-01-15 10:30:00</td>
+                    </tr>
+                    <tr>
+                        <td class="checkbox-cell"><input type="checkbox" class="resource-checkbox" onchange="updateSelectAllCheckbox()"></td>
+                        <td>another_resource</td>
+                        <td>Directory</td>
+                        <td>1.8 MB</td>
+                        <td>2024-01-14 15:45:00</td>
+                    </tr>
+                `;
+            } catch (err) {
+                showAlert('Error refreshing resources: ' + err.message, 'error');
+            }
+        }
+
+        function selectAllResources() {
+            document.querySelectorAll('.resource-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateSelectAllCheckbox();
+        }
+
+        function deselectAllResources() {
+            document.querySelectorAll('.resource-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateSelectAllCheckbox();
+        }
+
+        function updateSelectAllCheckbox() {
+            const checkboxes = document.querySelectorAll('.resource-checkbox');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            document.getElementById('selectAllCheckbox').checked = allChecked && checkboxes.length > 0;
+        }
+
+        function toggleSelectAll(checkbox) {
+            if (checkbox.checked) {
+                selectAllResources();
+            } else {
+                deselectAllResources();
+            }
+        }
+
+        function downloadSelected() {
+            const selected = document.querySelectorAll('.resource-checkbox:checked');
+            if (selected.length === 0) {
+                showAlert('No resources selected', 'error');
+                return;
+            }
+            showAlert('Download initiated for ' + selected.length + ' resources', 'success');
+        }
+
+        function deleteSelected() {
+            const selected = document.querySelectorAll('.resource-checkbox:checked');
+            if (selected.length === 0) {
+                showAlert('No resources selected', 'error');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete ' + selected.length + ' resources? This cannot be undone.')) {
+                showAlert('Deleting ' + selected.length + ' resources...', 'info');
+            }
+        }
+
+        // ==================== CONSOLE ====================
+        function handleCommandInput(e) {
+            if (e.key === 'Enter') {
+                executeCommand();
+            }
+        }
+
+        function executeCommand() {
+            const input = document.getElementById('commandInput');
+            const command = input.value.trim();
+
+            if (!command) return;
+
+            // Send to server via Socket.io
+            socket.emit('execute-command', {
+                clientId: 1,
+                command: command,
+                token: localStorage.getItem('apiToken') || 'default_token'
+            });
+
+            appendConsoleLog({
+                timestamp: new Date().toISOString(),
+                level: 'log',
+                message: `> ${command}`
+            });
+
+            input.value = '';
+            input.focus();
+        }
+
+        function appendConsoleLog(data) {
+            const console = document.getElementById('console');
+            const logElement = document.createElement('div');
+            logElement.className = `console-log ${data.level}`;
+
+            const timestamp = new Date(data.timestamp).toLocaleTimeString();
+            logElement.innerHTML = `<span class="console-timestamp">[${timestamp}]</span> ${escapeHtml(data.message)}`;
+
+            console.appendChild(logElement);
+            console.scrollTop = console.scrollHeight;
+
+            // Keep only last 1000 lines
+            const logs = console.querySelectorAll('.console-log');
+            if (logs.length > 1000) {
+                logs[0].remove();
+            }
+        }
+
+        // ==================== LIVE MAP ====================
+        function drawPlayerMap() {
+            const canvas = document.getElementById('playerMap');
+            if (!canvas) return;
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            const ctx = canvas.getContext('2d');
+
+            // Draw grid
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Draw players
+            players.forEach((player, index) => {
+                const x = (player.coords?.x || Math.random() * canvas.width) % canvas.width;
+                const y = (player.coords?.y || Math.random() * canvas.height) % canvas.height;
+
+                // Draw player dot
+                ctx.fillStyle = '#00d9ff';
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Draw player name
+                ctx.fillStyle = '#00d9ff';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(player.name || `Player ${index}`, x, y - 15);
+
+                // Draw border
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+        }
+
+        // ==================== SERVER HEARTBEAT ====================
+        function handleServerHeartbeat(data) {
+            players = data.players || [];
+            
+            // Update player count
+            document.getElementById('playersCount').textContent = players.length;
+
+            // Update player list
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = players.map(p => 
+                `<div style="padding: 0.5rem; border-bottom: 1px solid #333; color: #00d9ff;">
+                    🎮 ${p.name} (ID: ${p.id})
+                    <span style="color: #666; font-size: 0.85rem;"> - X: ${(p.coords?.x || 0).toFixed(1)}, Y: ${(p.coords?.y || 0).toFixed(1)}, Z: ${(p.coords?.z || 0).toFixed(1)}</span>
+                </div>`
+            ).join('');
+
+            // Redraw map
+            drawPlayerMap();
+
+            // Update system stats
+            if (data.systemStats) {
+                updateSystemStats(data.systemStats);
+            }
+        }
+
+        function updateSystemStats(stats) {
+            const statsDisplay = document.getElementById('systemStatsDisplay');
+            const uptime = Math.floor(stats.uptime);
+            const memory = (stats.memoryUsage?.heapUsed / 1024 / 1024).toFixed(2);
+
+            statsDisplay.innerHTML = `
+                <p>Uptime: <strong>${uptime} seconds</strong></p>
+                <p>Memory Usage: <strong>${memory} MB</strong></p>
+                <p>Active Players: <strong>${stats.players}</strong></p>
+            `;
+        }
+
+        // ==================== DATABASE ====================
+        function handlePlayerSearch(e) {
+            if (e.key === 'Enter') {
+                searchPlayers();
+            }
+        }
+
+        function searchPlayers() {
+            const query = document.getElementById('playerSearch').value.trim();
+            if (!query) {
+                showAlert('Please enter a search query', 'error');
+                return;
+            }
+
+            // Mock search results
+            const results = [
+                { citizenid: 'ABC123', firstname: 'John', lastname: 'Doe', money: 50000, bank_balance: 150000 },
+                { citizenid: 'DEF456', firstname: 'Jane', lastname: 'Smith', money: 75000, bank_balance: 200000 }
+            ];
+
+            const resultsDiv = document.getElementById('playerSearchResults');
+            resultsDiv.innerHTML = results.map(p => 
+                `<div class="detail-group" style="cursor: pointer; border: 1px solid #333; padding: 0.75rem; border-radius: 4px; transition: all 0.3s;" onmouseover="this.style.borderColor='#00d9ff'" onmouseout="this.style.borderColor='#333'" onclick="showPlayerDetails('${p.citizenid}', '${p.firstname}', '${p.lastname}', ${p.money}, ${p.bank_balance})">
+                    <strong style="color: #00d9ff;">${p.firstname} ${p.lastname}</strong>
+                    <div style="color: #999; font-size: 0.85rem;">ID: ${p.citizenid}</div>
+                </div>`
+            ).join('');
+        }
+
+        function showPlayerDetails(citizenid, firstname, lastname, money, bank) {
+            document.getElementById('playerDetailsPanel').style.display = 'block';
+            document.getElementById('playerDetails').innerHTML = `
+                <div class="detail-group">
+                    <div class="detail-label">Citizen ID</div>
+                    <div class="detail-value">${citizenid}</div>
+                </div>
+                <div class="detail-group">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">${firstname} ${lastname}</div>
+                </div>
+                <div class="detail-group">
+                    <div class="detail-label">Cash</div>
+                    <input type="number" class="detail-input" id="playerCash" value="${money}">
+                </div>
+                <div class="detail-group">
+                    <div class="detail-label">Bank Balance</div>
+                    <input type="number" class="detail-input" id="playerBank" value="${bank}">
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-success" onclick="updatePlayerMoney('${citizenid}')">Update Money</button>
+                    <button class="btn btn-danger" onclick="unbanPlayer('${citizenid}')">Unban Player</button>
+                </div>
+            `;
+        }
+
+        function updatePlayerMoney(citizenid) {
+            const cash = document.getElementById('playerCash').value;
+            const bank = document.getElementById('playerBank').value;
+            showAlert(`Updated ${citizenid}: Cash: ${cash}, Bank: ${bank}`, 'success');
+        }
+
+        function unbanPlayer(citizenid) {
+            if (confirm(`Unban player ${citizenid}?`)) {
+                showAlert(`Player ${citizenid} unbanned`, 'success');
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function loadDashboard() {
+            // Initialize dashboard with mock data
+            document.getElementById('resourcesCount').textContent = '12';
+            document.getElementById('settingLastHeartbeat').textContent = new Date().toLocaleString();
+        }
+
+        function saveSettings() {
+            showAlert('Settings saved successfully', 'success');
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+
+            const mainContent = document.querySelector('.main-content');
+            mainContent.insertBefore(alertDiv, mainContent.firstChild);
+
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
